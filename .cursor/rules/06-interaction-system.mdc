@@ -1,0 +1,35 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 交互系统
+
+本项目实现了一个基于屏幕空间UI的交互系统，用于处理玩家与游戏世界中物体的交互。
+
+## 核心文件
+
+- [ScreenSpaceInteractionUI.cs](mdc:Assets/Script/ScreenSpaceInteractionUI.cs) - 管理屏幕空间交互UI元素
+- [ScreenInteractionManager.cs](mdc:Assets/Script/ScreenInteractionManager.cs) - 处理交互检测和逻辑
+- [InteractableObject.cs](mdc:Assets/Script/InteractableObject.cs) - 可交互物体的基类
+- [InteractableDoor.cs](mdc:Assets/Script/InteractableDoor.cs) - 可交互门的实现
+
+## 文档
+
+- [InteractionUI_Guide.md](mdc:Assets/Script/InteractionUI_Guide.md) - 交互UI系统使用指南
+- [设置流程.md](mdc:Assets/Script/设置流程.md) - 详细的系统设置流程
+- [新交互系统.md](mdc:Assets/Script/新交互系统.md) - 交互系统迁移说明
+
+## 系统特点
+
+1. **屏幕空间UI渲染** - 避免了世界空间UI的穿模、位置和旋转问题
+2. **集成交互检测** - 在ScreenInteractionManager中集成了交互检测功能
+3. **简化动画控制** - 使用单一的动画参数控制交互物体的状态
+4. **支持多种文本渲染** - 同时支持传统UI.Text和TextMeshPro
+
+## 使用注意事项
+
+1. 确保所有可交互物体都在"Interactable"层
+2. 对于使用动画的门，确保正确设置animParameterName为"character_nearby"
+3. 如果使用TextMeshPro，确保在ScreenSpaceInteractionUI组件中设置useTextMeshPro为true
+

@@ -1,0 +1,122 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 场景系统
+
+本游戏包含多个场景，每个场景都有其独特的环境和互动元素。
+
+## 现有场景
+
+目前游戏中实现了以下场景：
+
+1. **沙漠前哨站** (outpost on desert)
+   - 干燥的沙漠环境
+   - 军事前哨站建筑
+   - 可交互门和物体
+
+2. **雪地前哨站** (outpost with snow)
+   - 寒冷的雪地环境
+   - 与沙漠前哨站相似的建筑结构
+   - 雪地特有的视觉效果和粒子系统
+
+## 场景结构
+
+每个场景通常包含以下元素：
+
+1. **地形** - 使用Unity地形系统创建的基础地形
+2. **建筑物** - 前哨站建筑、围墙等静态结构
+3. **可交互物体** - 门、开关、收集品等
+4. **光照系统** - 方向光、点光源和区域光源
+5. **环境效果** - 粒子系统、天空盒、后处理效果
+6. **导航网格** - 用于未来AI导航的NavMesh
+
+## 场景管理
+
+场景加载和管理通过Unity的场景管理系统实现：
+
+```csharp
+// 场景加载示例
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class SceneLoader : MonoBehaviour
+{
+    public void LoadScene(string sceneName)
+    {
+        SceneManager.LoadScene(sceneName);
+    }
+    
+    public void LoadSceneAsync(string sceneName)
+    {
+        StartCoroutine(LoadSceneAsyncCoroutine(sceneName));
+    }
+    
+    private System.Collections.IEnumerator LoadSceneAsyncCoroutine(string sceneName)
+    {
+        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
+        
+        // 等待场景加载完成
+        while (!asyncLoad.isDone)
+        {
+            float progress = Mathf.Clamp01(asyncLoad.progress / 0.9f);
+            // 更新加载进度UI
+            
+            yield return null;
+        }
+    }
+}
+```
+
+## 场景优化技术
+
+为确保场景运行流畅，使用了以下优化技术：
+
+1. **LOD系统** - 远距离物体使用低多边形模型
+2. **遮挡剔除** - 使用Unity的Occlusion Culling系统
+3. **静态批处理** - 对静态物体进行批处理减少绘制调用
+4. **光照烘焙** - 预计算光照以减少实时计算
+
+## 场景交互系统
+
+场景中的交互元素通过交互系统进行管理：
+
+1. **门系统** - 使用[InteractableDoor.cs](mdc:Assets/Script/Interactable/InteractableDoor.cs)实现
+2. **交互检测** - 由[ScreenInteractionManager.cs](mdc:Assets/Script/UI/ScreenInteractionManager.cs)处理
+3. **UI提示** - 通过[ScreenSpaceInteractionUI.cs](mdc:Assets/Script/UI/ScreenSpaceInteractionUI.cs)显示
+
+## 场景切换
+
+场景之间的切换可以通过以下方式实现：
+
+1. **传送门** - 玩家进入特定区域触发场景切换
+2. **交互物体** - 与特定物体交互触发场景切换
+3. **任务触发** - 完成特定任务后触发场景切换
+
+## 未来场景计划
+
+计划添加的新场景和场景系统功能：
+
+1. **城市场景** - 包含更多NPC和交互元素
+2. **地下洞穴** - 探索型场景，包含解谜元素
+3. **动态天气系统** - 实现雨雪、雷暴等天气效果
+4. **昼夜循环** - 实现动态时间系统和光照变化
+
+## 场景资源管理
+
+场景资源通过以下方式进行管理：
+
+1. **资源分类** - 按类型和场景组织资源文件
+2. **预制体系统** - 使用预制体实现可复用的场景元素
+3. **资源加载优化** - 使用异步加载和资源池技术
+
+## 注意事项
+
+在处理场景相关代码时，请注意以下事项：
+
+1. 场景加载时应考虑玩家状态的保存和恢复
+2. 大型场景应考虑分区加载以提高性能
+3. 场景物体应合理设置层级和标签
+4. 交互物体应放在"Interactable"层
+5. 场景中的动态物体应使用适当的物理材质

@@ -1,0 +1,171 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 武器攻击动画系统
+
+本游戏实现了一个完整的武器攻击动画系统，支持多种武器和攻击方式。
+
+## 核心组件
+
+- [WeaponAttackManager.cs](mdc:Assets/Script/Weapon/WeaponAttackManager.cs) - 攻击管理器，处理攻击输入和动画控制
+- [PlayerController.cs](mdc:Assets/Script/Player/PlayerController.cs) - 角色控制器，提供攻击状态管理
+- [WeaponManager.cs](mdc:Assets/Script/Weapon/WeaponManager.cs) - 武器管理器，提供当前武器状态
+
+## 攻击系统特点
+
+1. **三种攻击方式**：
+   - 轻击（鼠标左键触发）
+   - 重击（鼠标右键触发）
+   - 特殊攻击（V键触发）
+
+2. **攻击状态管理**：
+   - 攻击只能在空闲(Idle)和行走(Walk)状态下触发
+   - 攻击动画不可被其他动画打断，必须等攻击动画完成
+   - 攻击完成后自动回到空闲(Idle)状态
+
+3. **武器特定攻击**：
+   - 空手状态(ID=0)无法触发攻击
+   - 不同武器有各自的攻击动画
+
+4. **攻击移动系统**：
+   - 特殊攻击和重击可以在攻击过程中向前移动
+   - 移动速度和持续时间可配置
+
+## 攻击类型
+
+```csharp
+public enum AttackType
+{
+    None,
+    Light,   // 轻击 - 鼠标左键
+    Heavy,   // 重击 - 鼠标右键
+    Special  // 特殊攻击 - V键
+}
+```
+
+## 攻击流程
+
+```mermaid
+graph TD
+    A["用户输入"] --> B{"是否可以攻击?"}
+    B -- "否" --> C["结束"]
+    B -- "是" --> D["TriggerAttack()"]
+    D --> E["设置攻击类型和状态"]
+    E --> F["触发动画"]
+    F --> G["OnAttackStart()事件"]
+    G --> H["OnAttackImpact()事件"]
+    H --> I["OnAttackEnd()事件"]
+    I --> J["重置攻击状态"]
+    J --> C
+```
+
+## 动画参数
+
+WeaponAttackManager中定义了以下与攻击相关的动画参数：
+
+```csharp
+// 动画参数哈希值
+private int attackLightTriggerHash;    // 轻击触发器
+private int attackHeavyTriggerHash;    // 重击触发器
+private int attackSpecialTriggerHash;  // 特殊攻击触发器
+private int isAttackingHash;           // 是否正在攻击
+private int attackTypeHash;            // 攻击类型
+```
+
+## 攻击动画事件
+
+攻击系统使用以下动画事件来协调攻击过程：
+
+1. **OnAttackStart** - 在攻击动画开始时调用
+2. **OnAttackImpact** - 在攻击判定点（武器击中目标的时刻）调用
+3. **OnAttackEnd** - 在攻击动画结束时调用，重置攻击状态
+
+## 特殊攻击移动系统
+
+特殊攻击和重击可以在攻击过程中向前移动，实现冲锋效果：
+
+```csharp
+[Header("特殊攻击移动设置")]
+public float specialAttackMoveSpeed = 3.0f; // 特殊攻击时的移动速度
+public bool allowSpecialAttackMovement = true; // 是否允许特殊攻击时移动
+private bool isSpecialAttacking = false; // 是否正在执行特殊攻击
+private float specialAttackStartTime = 0f; // 特殊攻击开始时间
+public float specialAttackMoveDuration = 0.8f; // 特殊攻击移动持续时间
+```
+
+移动实现在FixedUpdate中处理：
+
+```csharp
+// 处理特殊攻击时的向前移动
+if (isSpecialAttacking && allowSpecialAttackMovement)
+{
+    // 计算特殊攻击已经进行的时间
+    float elapsedTime = Time.time - specialAttackStartTime;
+    
+    // 如果在移动持续时间内，应用向前移动
+    if (elapsedTime <= specialAttackMoveDuration)
+    {
+        // 获取角色前方向量
+        Vector3 forwardDirection = transform.forward;
+        
+        // 应用向前移动
+        if (rb != null)
+        {
+            // 保留垂直速度，只修改水平速度
+            Vector3 currentVelocity = rb.velocity;
+            Vector3 newVelocity = forwardDirection * specialAttackMoveSpeed;
+            newVelocity.y = currentVelocity.y; // 保持原有的垂直速度
+            
+            rb.velocity = newVelocity;
+        }
+    }
+}
+```
+
+## 攻击条件检查
+
+攻击系统检查以下条件确定是否可以触发攻击：
+
+```csharp
+private bool CanAttack()
+{
+    // 检查玩家控制器是否允许攻击
+    if (playerController == null || !playerController.allowAttack)
+        return false;
+
+    // 检查是否有武器（空手状态不能攻击）
+    if (weaponManager == null || weaponManager.GetCurrentWeaponID() == 0)
+        return false;
+
+    // 检查是否在可以攻击的状态（只有Idle和Walk状态可以攻击）
+    return playerController.CanEnterAttackState();
+}
+```
+
+## 与角色控制器的集成
+
+PlayerController通过以下方式与攻击系统集成：
+
+- **状态检查** - 提供CanEnterAttackState()方法检查是否可以攻击
+- **状态管理** - 提供EnterAttackState()和ExitAttackState()方法控制攻击状态
+- **动画同步** - 在动画控制器中同步攻击状态和类型
+
+## 动画状态机配置
+
+攻击动画状态机配置如下：
+
+1. 在Base Layer中，为每种武器的每种攻击类型创建状态
+2. 从Idle和Walk状态创建到各攻击状态的转换
+3. 设置攻击状态的属性，确保不被打断
+4. 添加动画事件（OnAttackStart、OnAttackImpact、OnAttackEnd）
+
+## 注意事项
+
+1. 攻击有冷却时间，防止快速连续攻击
+2. 攻击动画必须有明确的开始和结束，不要使用循环动画
+3. 空手状态下不能触发任何攻击动画
+4. 攻击状态的优先级高于移动状态，但低于跳跃等特殊状态
+5. 特殊攻击移动参数可以在Inspector中调整
+

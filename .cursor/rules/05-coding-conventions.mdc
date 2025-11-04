@@ -1,0 +1,35 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 编码约定
+
+在为此项目编写或修改代码时，请遵循以下约定：
+
+## 命名规范
+
+- **类名** - 使用 PascalCase（如 `PlayerController`）
+- **公共属性和方法** - 使用 PascalCase（如 `JumpForce`）
+- **私有变量** - 使用 camelCase 并添加前缀 `_`（如 `_currentSpeed`）
+- **序列化字段** - 使用 camelCase（如 `walkSpeed`）
+
+## 代码结构
+
+- 使用 Unity 的 `[Header]` 属性组织 Inspector 中的变量
+- 将相关功能分组到不同的方法中
+- 使用 `DebugLog` 方法进行调试输出，便于控制日志输出
+
+## 注释规范
+
+- 为所有公共方法添加注释
+- 为复杂的算法或逻辑添加注释
+- 使用中文注释，保持与现有代码风格一致
+
+## 性能考虑
+
+- 避免在 `Update` 方法中进行复杂计算
+- 缓存组件引用而不是反复使用 `GetComponent`
+- 使用 `StringToHash` 缓存动画参数名称
+- 适当使用 `LateUpdate` 进行相机跟随等操作
+

@@ -1,0 +1,37 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 角色控制器系统
+
+[PlayerController.cs](mdc:Assets/Script/PlayerController.cs) 是游戏的核心组件，负责处理玩家输入并控制角色行为。
+
+## 主要功能
+
+- **基础移动** - 行走和奔跑，基于 WASD 输入
+- **跳跃** - 使用空格键触发
+- **舞蹈动作** - 按 B 键触发特殊舞蹈动画
+- **状态管理** - 管理角色的不同状态 (空闲、行走、奔跑、跳跃、下落)
+
+## 关键属性
+
+- `walkSpeed` - 行走速度 (默认 2.0)
+- `runSpeed` - 奔跑速度 (默认 6.0)
+- `jumpForce` - 跳跃力度 (默认 5.0)
+- `IsDancing` - 公共属性，指示角色是否正在跳舞
+
+## 使用方法
+
+角色控制器需要以下组件：
+- Animator - 用于控制角色动画
+- Rigidbody - 用于物理移动
+- CapsuleCollider - 用于碰撞检测
+
+动画控制器应包含以下参数：
+- MovementX, MovementZ - 控制移动方向
+- MovementSpeed - 控制移动速度
+- IsJumping, IsGrounded - 控制跳跃状态
+- Jump - 跳跃触发器
+- Dance - 舞蹈触发器
+

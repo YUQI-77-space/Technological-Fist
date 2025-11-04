@@ -1,0 +1,52 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 系统架构
+
+本项目包含多个相互关联的系统，共同构成了游戏的核心功能。
+
+## 交互系统架构
+
+交互系统由以下组件组成：
+
+```mermaid
+graph TD;
+    A["ScreenInteractionManager"]
+    B["ScreenSpaceInteractionUI"]
+    C["InteractableObject<抽象基类>"]
+    D["InteractableDoor"]
+    E["玩家"]
+    
+    A -->|"检测"| C
+    A -->|"通知"| B
+    A -->|"接收输入"| E
+    C -.->|"继承"| D
+    B -->|"显示交互提示"| E
+```
+
+## 工作流程
+
+1. **交互检测**：
+   - ScreenInteractionManager 使用射线检测检查玩家前方是否有可交互物体
+   - 当检测到可交互物体时，获取其 InteractableObject 组件
+
+2. **UI显示**：
+   - ScreenInteractionManager 通知 ScreenSpaceInteractionUI 显示交互提示
+   - ScreenSpaceInteractionUI 在屏幕上显示相应的交互按键和提示文本
+
+3. **交互执行**：
+   - 当玩家按下交互键时，ScreenInteractionManager 调用当前可交互物体的 Interact() 方法
+   - InteractableObject 子类（如 InteractableDoor）实现具体的交互逻辑
+
+4. **动画控制**：
+   - 可交互物体通过动画参数控制其状态变化
+   - 例如，InteractableDoor 使用 "character_nearby" 参数控制门的开关状态
+
+## 系统间的集成
+
+- **角色控制器与交互系统**：PlayerController 提供玩家位置信息给 ScreenInteractionManager
+- **相机系统与交互系统**：ThirdPersonCamera 提供视角方向信息给 ScreenInteractionManager 用于射线检测
+- **动画系统与交互系统**：交互物体使用动画系统来实现视觉反馈
+

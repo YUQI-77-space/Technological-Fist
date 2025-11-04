@@ -1,0 +1,186 @@
+---
+alwaysApply: true
+---
+# 武器系统
+
+游戏实现了一个完整的武器系统，允许玩家在不同武器之间进行切换。
+
+## 核心组件
+
+- [WeaponManager.cs](mdc:Assets/Script/Weapon/WeaponManager.cs) - 武器管理器，负责武器的装备和切换
+- [PlayerController.cs](mdc:Assets/Script/PlayerController.cs) - 角色控制器，处理武器切换的输入和动画
+- [WeaponData.cs](mdc:Assets/Script/Weapon/WeaponData.cs) - 武器数据类，存储单个武器的属性信息
+- [WeaponDatabase.cs](mdc:Assets/Script/Weapon/WeaponDatabase.cs) - 武器数据库，管理所有武器的数据
+- [WeaponConfigurationTool.cs](mdc:Assets/Script/Weapon/WeaponConfigurationTool.cs) - 武器配置工具，用于在编辑器中配置武器
+
+## 武器系统特点
+
+1. **武器切换** - 使用Q键在不同武器之间循环切换
+2. **空手与武器状态** - 支持空手(ID=0)和多种武器(ID=1,2,3)
+3. **动画集成** - 与角色动画系统紧密集成，提供拔出和收起武器的动画
+4. **状态管理** - 通过PlayerController中的MovementState管理武器切换状态
+5. **数据持久化** - 武器配置数据保存为JSON文件，支持运行时修改
+
+## 武器数据结构
+
+[WeaponData.cs](mdc:Assets/Script/Weapon/WeaponData.cs)类定义了单个武器的属性：
+
+```csharp
+public class WeaponData
+{
+    public int id;                    // 武器ID
+    public string name;               // 武器名称
+    public string prefabPath;         // 预制体路径
+    public Vector3 positionOffset;    // 位置偏移
+    public Vector3 rotationOffset;    // 旋转角度偏移
+    public float attackPower;         // 攻击力（预留）
+}
+```
+
+## 武器数据库
+
+[WeaponDatabase.cs](mdc:Assets/Script/Weapon/WeaponDatabase.cs)提供了以下功能：
+
+1. **数据初始化** - 首次运行时创建默认武器数据
+2. **数据持久化** - 将武器数据保存为JSON文件
+3. **数据访问** - 提供获取和更新武器数据的方法
+4. **默认武器** - 包含四种默认武器：空手(0)、单手斧(1)、单手狼牙棒(2)和单手矛(3)
+
+## 武器切换流程
+
+1. 玩家按下Q键触发武器切换
+2. PlayerController检查当前状态是否允许切换
+3. 根据切换类型选择动画(拔出或收起)
+4. 通过动画事件在适当时机实际切换武器
+5. 切换完成后重置状态，允许下次切换
+
+### 武器切换流程图
+
+```mermaid
+graph TD
+    A["PlayerController"] -- "按Q键触发" --> B["HandleWeaponSwitch()"]
+    B -- "检查状态" --> C{"CanSwitchWeapon()"}
+    
+    C -- "允许切换" --> D{"切换到空手?"}
+    C -- "不允许切换" --> E["结束"]
+    
+    D -- "是" --> F["播放收起武器动画<br/>weaponSheathTriggerHash"]
+    D -- "否" --> G["播放拔出武器动画<br/>weaponDrawTriggerHash"]
+    
+    F -- "动画事件" --> H["OnWeaponSheathStart()"]
+    H -- "动画事件" --> I["OnWeaponSheathMid()"]
+    I -- "调用" --> J["weaponManager.SwitchWeapon(0)"]
+    I -- "动画事件" --> K["OnWeaponSheathEnd()"]
+    
+    G -- "动画事件" --> L["OnWeaponDrawStart()"]
+    L -- "调用" --> M["weaponManager.SwitchWeapon(weaponId)"]
+    L -- "动画事件" --> N["OnWeaponDrawEnd()"]
+    
+    J -- "切换完成" --> O["恢复状态<br/>allowWeaponSwitch = true"]
+    N -- "切换完成" --> O
+```
+
+## 武器动画系统
+
+### 动画参数
+
+PlayerController中定义了以下与武器相关的动画参数：
+
+```csharp
+// 动画参数ID
+private int weaponDrawTriggerHash;    // 拔出武器触发器
+private int weaponSheathTriggerHash;  // 收起武器触发器
+private int currentWeaponIdHash;      // 当前武器ID参数
+
+// 初始化
+weaponDrawTriggerHash = Animator.StringToHash("WeaponDraw");
+weaponSheathTriggerHash = Animator.StringToHash("WeaponSheath");
+currentWeaponIdHash = Animator.StringToHash("CurrentWeaponID");
+```
+
+### 动画事件
+
+武器系统使用以下动画事件来协调武器切换过程：
+
+1. **拔出武器动画事件**：
+   - `OnWeaponDrawStart` - 在拔出武器动画开始时调用，立即切换到新武器
+   - `OnWeaponDrawEnd` - 在拔出武器动画结束时调用，恢复正常状态
+
+2. **收起武器动画事件**：
+   - `OnWeaponSheathStart` - 在收起武器动画开始时调用
+   - `OnWeaponSheathMid` - 在收起武器动画中期调用，此时销毁武器并切换到空手状态
+   - `OnWeaponSheathEnd` - 在收起武器动画结束时调用，确保状态正确重置
+
+### 动画状态
+
+PlayerController中定义了两个与武器相关的移动状态：
+
+```csharp
+public enum MovementState {
+    // ... 其他状态 ...
+    WeaponDrawing,   // 拔出武器状态
+    WeaponSheathing  // 收起武器状态
+}
+```
+
+## 武器配置工具
+
+WeaponManager和WeaponConfigurationTool提供了武器配置功能：
+
+- 可以在运行时调整武器位置和旋转
+- 按S键保存当前配置到武器数据库
+- 配置数据保存在Application.persistentDataPath目录下的WeaponDatabase.json文件中
+
+## 与角色控制器的集成
+
+PlayerController通过以下方式与武器系统集成：
+
+- **状态检查** - 确保只在适当的状态下允许武器切换
+- **动画触发** - 触发武器拔出/收起动画
+- **动画事件** - 实现OnWeaponDrawStart、OnWeaponDrawEnd等回调方法
+- **武器ID同步** - 在动画控制器中同步当前武器ID
+
+## 武器资源加载
+
+武器预制体通过Resources.Load加载，路径格式为：
+
+```csharp
+GameObject weaponPrefab = Resources.Load<GameObject>(weaponData.prefabPath);
+```
+
+默认武器路径为：
+- 单手斧: "Weapons/Axe1H_Epic"
+- 单手狼牙棒: "Weapons/Mace1H_Epic"
+- 单手矛: "Weapons/Spear1H_Epic"
+
+## 武器切换限制
+
+只有在以下条件满足时才允许切换武器：
+
+```csharp
+private bool CanSwitchWeapon()
+{
+    // 只有在待机、走路或跑步状态下才能切换武器
+    bool validState = currentState == MovementState.Idle || 
+                     currentState == MovementState.Walking || 
+                     currentState == MovementState.Running;
+                     
+    // 确保不在跳舞、武器切换动画中，且允许切换武器
+    return validState && !isDancing && allowWeaponSwitch && 
+           currentState != MovementState.WeaponDrawing && 
+           currentState != MovementState.WeaponSheathing;
+}
+```
+
+## 注意事项
+
+1. 武器切换有冷却时间，防止快速连续切换
+2. 提供了超时保护机制，防止切换状态永久锁死
+3. 武器对象会被缓存，避免重复加载
+4. 空手状态(ID=0)是默认状态
+5. 武器配置修改后需要调用SaveWeaponConfiguration保存
+6. 武器切换动画需要使用上半身动画层，允许下半身继续执行移动动画
+
+
+
+

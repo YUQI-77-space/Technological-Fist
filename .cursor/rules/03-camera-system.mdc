@@ -1,0 +1,35 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 相机系统
+
+游戏使用多相机系统，根据玩家状态自动切换不同的相机视角。
+
+## 相机管理器
+
+[CameraManager.cs](mdc:Assets/Script/CameraManager.cs) 负责管理和切换不同的相机。
+
+- 在正常游戏过程中使用第三人称相机
+- 当玩家进入舞蹈模式时切换到舞蹈相机
+
+## 第三人称相机
+
+[ThirdPersonCamera.cs](mdc:Assets/Script/ThirdPersonCamera.cs) 实现了标准的第三人称跟随相机。
+
+主要特性：
+- 鼠标控制视角旋转
+- 平滑跟随玩家移动
+- 碰撞检测防止相机穿墙
+- 可配置的跟随距离和高度
+
+## 舞蹈相机
+
+[DanceCameraController.cs](mdc:Assets/Script/DanceCameraController.cs) 提供了舞蹈模式下的前置相机视角。
+
+主要特性：
+- 自动定位在角色前方
+- 始终面向角色
+- 当玩家开始/结束舞蹈时自动启用/禁用
+

@@ -1,0 +1,42 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 动画系统
+
+游戏使用 Unity 的 Animator 系统来控制角色动画。
+
+## 动画资源
+
+主要动画资源位于 [Assets/Animation/BasicCharacterActions/](mdc:Assets/Animation/BasicCharacterActions) 目录下：
+
+- 角色模型和材质
+- 基础动作动画（行走、奔跑、跳跃）
+- 特殊动作动画（舞蹈）
+
+## 动画控制器
+
+[PlayerAnimatorController.controller](mdc:Assets/Animation/BasicCharacterActions/PlayerAnimatorController.controller) 是主要的动画控制器，包含以下状态和参数：
+
+### 参数
+- MovementX, MovementZ - 控制移动方向
+- MovementSpeed - 控制移动速度
+- IsJumping, IsGrounded - 控制跳跃状态
+- Jump - 跳跃触发器
+- Dance - 舞蹈触发器
+
+### 状态
+- Idle - 空闲状态
+- Walk/Run - 移动状态，基于 MovementSpeed 参数混合
+- Jump - 跳跃状态
+- Dance - 舞蹈状态，由 Dance 触发器激活
+
+## 与脚本的交互
+
+[PlayerController.cs](mdc:Assets/Script/PlayerController.cs) 通过以下方式与动画系统交互：
+
+- 根据输入和物理状态设置动画参数
+- 监听动画事件来触发特定行为
+- 在状态变化时（如开始/结束舞蹈）控制动画转换
+

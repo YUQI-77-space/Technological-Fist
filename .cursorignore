@@ -1,0 +1,115 @@
+# Unity生成的文件和文件夹
+Library/
+Temp/
+obj/
+Logs/
+UserSettings/
+MemoryCaptures/
+Build/
+Builds/
+
+# Visual Studio / Rider生成的文件
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+
+# Unity Package Manager
+Packages/
+
+# 项目设置（通常不需要AI理解）
+ProjectSettings/
+
+# Meta文件（Unity资源管理文件，不包含实际代码逻辑）
+*.meta
+
+# 二进制和资源文件
+*.fbx
+*.FBX
+*.png
+*.jpg
+*.jpeg
+*.tga
+*.psd
+*.exr
+*.hdr
+*.pdf
+*.ttf
+*.otf
+*.TTF
+*.zip
+*.mp3
+*.wav
+*.ogg
+*.mov
+*.mp4
+*.avi
+
+# 3D模型和纹理包
+Assets/Pckages/
+Assets/Models/
+Assets/TextMesh Pro/
+
+# 动画资源文件（保留脚本，忽略资源）
+*.anim
+*.controller
+*.overrideController
+*.mask
+
+# Shader和材质文件（除非需要修改渲染）
+*.shader
+*.cginc
+*.mat
+*.shadergraph
+*.shadersubgraph
+
+# Unity预制体（除了核心交互和武器预制体）
+Assets/Prefabs/*.prefab
+!Assets/Prefabs/InteractionUIElements.prefab
+!Assets/Resources/Weapons/*.prefab
+!Assets/Resources/UI/*.prefab
+
+# 场景文件（大型二进制文件，保留场景列表即可）
+*.unity
+*.lighting
+
+# Unity资源文件
+*.asset
+!Assets/Resources/Animation/BasicCharacterActions/PlayerAnimatorController.controller
+
+# 第三方插件和包文件
+Assets/Pckages/_Heathen Engineering/
+Assets/Pckages/Brick Project Studio/
+Assets/Pckages/Human Animations/
+Assets/Pckages/Playground Low Poly/
+Assets/Pckages/Sci-Fi Styled Modular Pack/
+Assets/Pckages/weapon/
+
+# Input System生成的代码（保留.inputactions配置文件）
+Assets/InputSystem/*.cs
+!Assets/InputSystem/*.inputactions
+
+# 文档和说明文件（保留需求文档）
+*.txt
+!README.md
+!Assets/Script/需求/*.md
+
+# 示例和演示场景
+**/Example scenes/
+**/Samples/
+**/Unity Demo Scenes/
+**/Documentation/
+
+# 其他不必要的资源
+*.json
+!package.json
+!manifest.json
+!**/WeaponDatabase.json

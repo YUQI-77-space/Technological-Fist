@@ -1,0 +1,31 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 科技拳头 (Technological Fist) 项目概览
+
+这是一个 Unity 3D 游戏项目，实现了一个具有基本移动、跳跃和舞蹈动作的第三人称角色控制器。
+
+## 项目结构
+
+- **Assets/Script/** - 包含所有 C# 脚本文件
+- **Assets/Sence/** - 包含游戏场景
+- **Assets/Animation/** - 包含角色动画和控制器
+- **Assets/Models/** - 包含 3D 模型资源
+
+## 主要脚本
+
+- [PlayerController.cs](mdc:Assets/Script/PlayerController.cs) - 角色控制器，处理玩家输入、移动和动画
+- [CameraManager.cs](mdc:Assets/Script/CameraManager.cs) - 相机管理器，控制不同相机的切换
+- [ThirdPersonCamera.cs](mdc:Assets/Script/ThirdPersonCamera.cs) - 第三人称相机控制器
+- [DanceCameraController.cs](mdc:Assets/Script/DanceCameraController.cs) - 舞蹈模式相机控制器
+- [ScreenSpaceInteractionUI.cs](mdc:Assets/Script/ScreenSpaceInteractionUI.cs) - 管理屏幕空间交互UI元素
+- [ScreenInteractionManager.cs](mdc:Assets/Script/ScreenInteractionManager.cs) - 处理交互检测和逻辑
+- [InteractableObject.cs](mdc:Assets/Script/InteractableObject.cs) - 可交互物体的基类
+- [InteractableDoor.cs](mdc:Assets/Script/InteractableDoor.cs) - 可交互门的实现
+
+## 游戏场景
+
+- **Technological Fist** - 科技拳头游戏场景
+
